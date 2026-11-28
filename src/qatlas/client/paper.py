@@ -5,6 +5,7 @@ Subcommands::
     qatlas paper get markdown ID_OR_DOI [--output FILE | --to-stdout]
     qatlas paper get images   ID_OR_DOI [--output FILE | --to-stdout]
     qatlas paper get metadata ID_OR_DOI
+    qatlas paper get source   ARXIV_IDvN [-o FILE] [--sha256 HEX]
     qatlas paper status       ID_OR_DOI [--kind markdown]
     qatlas paper list         [--has-md true] [--status …] [-q …] [--json]
     qatlas paper lookup       REF... [--json]
@@ -1207,6 +1208,7 @@ Usage:
   qatlas paper get figures  ID_OR_DOI
   qatlas paper get image    ID_OR_DOI NAME [-o FILE]
   qatlas paper get metadata ID_OR_DOI
+  qatlas paper get source   ARXIV_IDvN [-o FILE] [--sha256 HEX]
   qatlas paper status       ID_OR_DOI [ID_OR_DOI ...] [--kind markdown]
   qatlas paper list         [--has-md true] [--status …] [-q …] [--json]
   qatlas paper lookup       arxiv:ID | doi:DOI | openalex:ID ... [--json]
@@ -1272,6 +1274,10 @@ def main(argv: list[str] | None = None) -> int:
             parser = build_get_image_parser()
         elif kind == "metadata":
             parser = build_get_metadata_parser()
+        elif kind == "source":
+            from qatlas.client.eprint import build_get_source_parser
+
+            parser = build_get_source_parser()
         else:
             print(f"unknown 'paper get' subcommand: {kind!r}", file=sys.stderr)
             _print_top_help()
