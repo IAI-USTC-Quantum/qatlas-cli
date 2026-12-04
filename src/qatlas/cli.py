@@ -37,6 +37,7 @@ COMMANDS: Mapping[str, Command] = {
         "qatlas.client.paper",
         "Paper workflows: authenticated source-pinned pdf, resumable JSON read, get markdown/images/figures/image/metadata, status (single or batch), list, lookup, batch fetch, downloader jobs; originals/blocks for block-level comments (parse-list, parse-json, block-list, block-get, block-image)",
     ),
+    "verify": Command("qatlas.client.verify", "Submit Lean files or look up a verification job"),
     "comments": Command(
         "qatlas.client.comments",
         "Block-level discussions: list, show, create, reply, status, edit",
