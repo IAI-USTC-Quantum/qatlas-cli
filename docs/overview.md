@@ -439,3 +439,19 @@ owner `IAI-USTC-Quantum`、repo `qatlas-cli`、workflow `release.yml`、environm
 `qatlas --version`，再比较 PyPI 文件与 GitHub Release 同名附件的 SHA256。
 需要安装 RC 时显式指定 `qatlas-cli==<已发布的完整RC版本>`；不要依赖不带版本的
 `uv tool upgrade qatlas-cli` 自动选择预发布。
+
+## Submit Lean files for verification
+
+On a gateway with verification enabled, use the existing host login with the
+`verifier:submit` and `verifier:read` scopes. From the workspace containing the
+files, select the exact Public revision installed on that gateway.
+
+```sh
+qatlas verify submit --revision "$public_commit" Paper/Lemmas.lean Paper/Main.lean
+qatlas verify status "$job_id"
+```
+
+The submit response contains the job ID. Repeat the same command after a lost
+response to recover it. File order does not affect the key. Edited source or a
+different revision starts a separate job. HTTP 429 and 503 indicate a busy
+queue or service. Job status includes the verification outcome when ready.
