@@ -43,4 +43,4 @@ uv lock --script docs/build.py
 
 ## 开发与发版
 
-开发、测试、兼容协议与完整发版步骤见 [项目概览](docs/overview.md)。版本由锁定的 Commitizen（`uv` provider）从 `pyproject.toml` 写入 PEP 440 号（如 `0.34.1rc1`）：先 `cz bump --dry-run`，授权后再 bump 并推送 annotated tag，CI 发 PyPI 与 GitHub Release。本仓不用 GoReleaser；服务端发版在 [QuantumAtlas](https://github.com/IAI-USTC-Quantum/QuantumAtlas)。
+开发、测试、兼容协议与完整发版步骤见 [项目概览](docs/overview.md)。版本由锁定的 Commitizen（`uv` provider）从 `pyproject.toml` 写入 PEP 440 号（如 `0.34.1rc1`）：发版时先用 `cz bump --dry-run` 核对版本再 bump。推送本次 annotated tag 后，CI 发布到 PyPI 和 GitHub Release。本仓不用 GoReleaser；服务端发版在 [QuantumAtlas](https://github.com/IAI-USTC-Quantum/QuantumAtlas)。
