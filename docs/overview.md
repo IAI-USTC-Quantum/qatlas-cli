@@ -79,8 +79,21 @@ qatlas contrib mineru 2501.00010v1
 
 ### 从检索到统一身份、正文与贡献
 
-安装 search / match 插件后，研究工作可复用下面的顺序；不需要在客户端启动
-qatlasd、数据库或 MinerU 服务。
+从 0.39.1 起，安装 CLI 即可通过主站执行普通搜索、逐来源搜索和文献调研。先设置 `server_url`，再用 `qatlas auth login` 授权 `papers:read`。
+
+```bash
+qatlas config set server_url https://qatlas.chenzhaoyun.com
+qatlas auth login
+qatlas search quantum phase estimation --limit 5
+qatlas search 量子纠错 --ids
+qatlas search https://doi.org/10.1038/s41467-018-07090-4 --json
+qatlas search multi "surface code" --sources arxiv,openalex
+qatlas search survey "quantum simulation" --year-from 2020 --sort citations
+```
+
+普通检索调用 `/api/search`，完整标题优先，同名论文按发表时间从早到晚显示。较小的显示上限仍在首批 10 条结果内排序。支持 DOI、arXiv 编号及对应网页链接，`qa_…` 直接查本站题录。常见中文量子术语会映射为英文并在 stderr 提示，使用 `--literal` 保留原词。查询不会启动下载。
+
+`--sources`（别名 `--tools`）限定融合来源，`--agent` 请求 AI 总结，两者均使用计量接口。逐来源检索和调研不默认启用 AI。部分来源失败时保留其余结果并提示；`-v` 展示详情。标题候选可能还没有本站 ID。下例中的 `match` 需额外插件。
 
 ```bash
 qatlas search '"variable time amplitude amplification"' --no-agent --json
@@ -277,11 +290,11 @@ qatlas comments status <discussion_id> confirmed --reason "已对照原图确认
   stderr；结构化退出码：0 成功、1 传输/5xx/坏内容、2 用法、3 未找到、
   4 未认证、5 无权限、6 冲突/CAS、7 超限、8 限流、9 服务不支持。
 
-`search` 命令由独立插件 qatlas-search 提供（仓库 IAI-USTC-Quantum/qatlas-search），
+`search` 的服务端检索已内置，`--direct` 本地直连和本地评分仍由可选插件 qatlas-search 提供。
 `rag` 命令由独立插件 qatlas-rag 提供（仓库 IAI-USTC-Quantum/qatlas-rag），
 `match` 命令由独立插件 qatlas-match 提供（仓库 IAI-USTC-Quantum/qatlas-match，
 论文身份高精度匹配：判定 DOI/arXiv/OpenAlex/URL/标题是否已入库并返回统一 qa_ id）；
-未安装时 `qatlas search` / `qatlas rag` / `qatlas match` 会给出对应的安装提示。
+未安装时 `qatlas rag` / `qatlas match` 会给出对应的安装提示。
 
 ### 插件机制
 

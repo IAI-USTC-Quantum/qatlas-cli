@@ -152,26 +152,26 @@ def test_cli_help_renders_plugin_usage_line(monkeypatch, capsys):
     spec = CommandSpec(
         handler=lambda argv: 0,
         summary="multi-source search",
-        usage="search QUERY [--sources a,b] [--json]",
+        usage="custom QUERY [--sources a,b] [--json]",
     )
-    monkeypatch.setattr(registry, "top_level_commands", lambda: {"search": spec})
+    monkeypatch.setattr(registry, "top_level_commands", lambda: {"custom": spec})
 
     assert cli.main(["--help"]) == 0
     out = capsys.readouterr().out
     assert "multi-source search" in out
-    assert "search QUERY [--sources a,b] [--json]" in out
+    assert "custom QUERY [--sources a,b] [--json]" in out
 
 
 def test_known_plugin_hint_survives_registry_import(capsys, monkeypatch):
     """The install hint table moved to registry.py but stays wired into cli.py."""
-    assert cli._KNOWN_PLUGIN_COMMANDS["search"] == (
-        "qatlas-search",
-        "IAI-USTC-Quantum/qatlas-search",
+    assert cli._KNOWN_PLUGIN_COMMANDS["match"] == (
+        "qatlas-match",
+        "IAI-USTC-Quantum/qatlas-match",
     )
     monkeypatch.setattr(registry, "top_level_commands", lambda: {})
-    result = cli.main(["search", "anything"])
+    result = cli.main(["match", "anything"])
     assert result == 2
-    assert "qatlas-search" in capsys.readouterr().err
+    assert "qatlas-match" in capsys.readouterr().err
 
 
 # ---------------------------------------------------------------------------

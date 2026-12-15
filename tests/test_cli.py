@@ -64,7 +64,7 @@ def test_top_level_help(capsys):
     assert "parser" not in client_section
     assert "parser" in local_section
     # The help must carry a publicly reachable documentation link.
-    assert "https://qatlas.hfnl.app.chenzhaoyun.com/doc/guide/cli.html" in captured.out
+    assert "https://qatlas.chenzhaoyun.com/doc/guide/cli.html" in captured.out
 
 
 def test_readme_documents_uv_tool_install():
@@ -91,17 +91,12 @@ def test_unknown_command_returns_usage_error(capsys):
     assert "qatlas --help" in captured.err
 
 
-def test_search_command_without_plugin_prints_install_hint(capsys, monkeypatch):
-    """`qatlas search` with no plugin providing it hints at qatlas-search."""
+def test_search_without_plugin_has_builtin_help(capsys, monkeypatch):
     from qatlas.client.plugins import registry
 
     monkeypatch.setattr(registry, "top_level_commands", lambda: {})
-    result = cli.main(["search", "quantum teleportation"])
-
-    captured = capsys.readouterr()
-    assert result == 2
-    assert "qatlas-search" in captured.err
-    assert "IAI-USTC-Quantum/qatlas-search" in captured.err
+    assert cli.main(["search", "--help"]) == 0
+    assert "--sources" in capsys.readouterr().out
 
 
 def test_rag_command_without_plugin_prints_install_hint(capsys, monkeypatch):

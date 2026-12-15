@@ -28,7 +28,6 @@ from .base import PLUGIN_API_VERSION, CliContext, CommandSpec, QatlasPlugin
 #: (package name, GitHub repo). Third parties can mirror this table in their
 #: own docs; the CLI only consults it for hint text.
 KNOWN_STANDALONE_PLUGINS: dict[str, tuple[str, str]] = {
-    "search": ("qatlas-search", "IAI-USTC-Quantum/qatlas-search"),
     "rag": ("qatlas-rag", "IAI-USTC-Quantum/qatlas-rag"),
     "match": ("qatlas-match", "IAI-USTC-Quantum/qatlas-match"),
 }

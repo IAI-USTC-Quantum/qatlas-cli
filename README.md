@@ -1,6 +1,6 @@
 # qatlas-cli — QuantumAtlas 的命令行客户端
 
-独立的 `qatlas` 客户端，通过 HTTP 与 qatlasd 交互，提供论文获取、贡献上传和本地解析等工作流；本仓不含服务端代码。
+独立的 `qatlas` 客户端，通过 HTTP 与 qatlasd 交互，提供多源检索、论文获取、贡献上传和本地解析等工作流；本仓不含服务端代码。
 
 ## 安装
 
@@ -9,7 +9,12 @@
 ```bash
 uv tool install qatlas-cli
 qatlas --help
+qatlas config set server_url https://qatlas.chenzhaoyun.com
+qatlas auth login
+qatlas search "quantum phase estimation" --limit 5
 ```
+
+从 0.39.1 起，`qatlas search` 内置服务端检索。登录时允许读取论文（`papers:read`）。搜索结果包含论文链接与可用的 DOI、arXiv 编号。用 `--json` 获取结构化结果，用 `--ids` 逐行输出论文 ID。检索不会启动下载。
 
 旧 `quantum-atlas` 工具用户先执行 `uv tool uninstall quantum-atlas`，再安装新包；已有配置和 PAT 保留。
 其他安装方式、命令与插件协议、兼容性、配置、开发测试和发布规则见 [完整项目概览](docs/overview.md)。

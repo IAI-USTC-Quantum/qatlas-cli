@@ -33,6 +33,10 @@ COMMANDS: Mapping[str, Command] = {
         "qatlas.client.auth",
         "Manage saved PATs / session tokens per host (login, status, token, logout)",
     ),
+    "search": Command(
+        "qatlas.client.search",
+        "Search papers by topic, DOI or arXiv ID; multi for per-source hits, survey for filters",
+    ),
     "paper": Command(
         "qatlas.client.paper",
         "Paper workflows: authenticated source-pinned pdf, resumable JSON read, get markdown/images/figures/image/metadata, status (single or batch), list, lookup, batch fetch, downloader jobs; originals/blocks for block-level comments (parse-list, parse-json, block-list, block-get, block-image)",
@@ -86,7 +90,7 @@ Commands:"""
     try:
         from qatlas.client.plugins import registry
 
-        plugin_cmds = registry.top_level_commands()
+        plugin_cmds = {k: v for k, v in registry.top_level_commands().items() if k not in COMMANDS}
     except Exception:
         plugin_cmds = {}
     if plugin_cmds:
@@ -105,6 +109,7 @@ Aliases:
   parse -> parser
 
 Examples:
+  qatlas search "quantum phase estimation" --limit 5
   qatlas paper get markdown quant-ph/9508027 --output paper.md
   qatlas paper get images 10.1103/PhysRevLett.103.150502 -o images.zip
   qatlas paper pdf qa_… --version v2 -o paper.pdf
@@ -116,7 +121,7 @@ Examples:
   qatlas contrib mineru --watch
 
 Documentation:
-  https://qatlas.hfnl.app.chenzhaoyun.com/doc/guide/cli.html
+  https://qatlas.chenzhaoyun.com/doc/guide/cli.html
 
 Use "qatlas <command> --help" for command-specific options."""
     )
