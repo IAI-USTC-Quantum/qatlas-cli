@@ -380,7 +380,7 @@ uv run --no-sync python -m pytest
 测试覆盖 CLI、auth、paper/contrib/config、parser 的 fixture/mock，以及版本来源和
 发布门禁。普通测试禁止意外外网 DNS/连接（允许本机 loopback fixture），默认排除
 `network` 和 `e2e`。网络测试须显式 `uv run --no-sync python -m pytest -m network`；
-生产集成测试另行授权，不将个人 PAT、真实配置或生产目录带入默认测试。
+生产集成测试仅在任务明确包含时运行。默认测试不使用个人 PAT、真实配置或生产目录。
 安装工具/依赖可以联网，**离线测试不等于离线安装**。Ruff 的错误检查基线在本仓显式
 固定为 E4/E7/E9/F，不附带全仓格式化或类型写法迁移。
 
@@ -407,8 +407,9 @@ Commitizen 的工具依赖已锁定，使用 uv provider，保留 `major_version
 uv run --extra dev cz bump --dry-run
 ```
 
-**只有获得发版授权后**才执行 `uv run --extra dev cz bump`，审核版本、锁文件和
-CHANGELOG 的变更，再单独授权推送默认分支和 annotated tag。bump 前置 hooks 会跑
+发版时，预览符合预期后执行 `uv run --extra dev cz bump`。核对版本、锁文件和
+CHANGELOG，按分支保护要求合入默认分支，再推送本次 annotated tag。
+只推源码时跳过 bump 和 tag。bump 前置 hooks 会跑
 Ruff 和默认 pytest；hook 失败可能留下修改过的文件却没有 commit/tag，先检查差异，
 不要盲目重跑。不要执行会重生成手写历史的裸 `cz changelog`。新版本说明保持
 `## vX.Y.Z (YYYY-MM-DD)` 格式，破坏性变更写清迁移要求。
