@@ -77,4 +77,4 @@ markers = [
 ]
 
 [tool.uv.sources]
-qatlas-discovery = { path = "../qatlas-discovery", editable = true }
+qatlas-discovery = { git = "https://github.com/IAI-USTC-Quantum/qatlas-discovery.git", rev = "965f2c8ea3cb67cdc1bd8bd8f4fdddf01db8f03d" }

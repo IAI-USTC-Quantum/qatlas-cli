@@ -652,7 +652,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.0.0,<3" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "pyyaml", specifier = ">=6.0.1,<7" },
-    { name = "qatlas-discovery", editable = "../qatlas-discovery" },
+    { name = "qatlas-discovery", git = "https://github.com/IAI-USTC-Quantum/qatlas-discovery.git?rev=965f2c8ea3cb67cdc1bd8bd8f4fdddf01db8f03d" },
     { name = "requests", specifier = ">=2.31.0,<3" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.15,<1" },
 ]
@@ -664,16 +664,7 @@ build = [{ name = "hatchling", specifier = ">=1.24" }]
 [[package]]
 name = "qatlas-discovery"
 version = "0.1.0"
-source = { editable = "../qatlas-discovery" }
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "hatchling", specifier = ">=1.24" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "ruff", specifier = ">=0.15" },
-]
+source = { git = "https://github.com/IAI-USTC-Quantum/qatlas-discovery.git?rev=965f2c8ea3cb67cdc1bd8bd8f4fdddf01db8f03d#965f2c8ea3cb67cdc1bd8bd8f4fdddf01db8f03d" }
 
 [[package]]
 name = "questionary"
