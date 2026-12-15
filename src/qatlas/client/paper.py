@@ -22,8 +22,7 @@ These wrap the server's paper-access endpoints (only registered when
 Exception: ``get metadata`` hits the paper-detail endpoint
 ``GET /api/papers/{id}``, which is plain registry metadata and always
 available (no ``paper_access.enabled`` gate, no LRO, no side effects).
-It prints the JSON response body verbatim; the registry does not store
-abstracts, so none is included.
+Use ``get abstract`` for work metadata and ``get md`` or ``get json`` for stored content.
 
 Use ``paper pdf`` for the authenticated, paper-access-gated
 ``GET /api/papers/{id}/pdf`` endpoint: source-pinned PDF bytes are streamed
@@ -333,6 +332,12 @@ def _do_get(args: argparse.Namespace, kind: str) -> int:
 
 
 def cmd_get_markdown(args: argparse.Namespace) -> int:
+    if getattr(args,"stored_only",False):
+        from qatlas.client import stored
+        flags = ["--request-timeout", str(args.request_timeout)]
+        if args.output:
+            flags.extend(["-o",args.output])
+        return stored.main("md", [args.id_or_doi, *flags])
     return _do_get(args, "markdown")
 
 
@@ -655,8 +660,7 @@ def cmd_get_metadata(args: argparse.Namespace) -> int:
     effects. The id may be a ``qa_`` paper id, an arxiv id (new-style
     or old-style, with or without version) or a DOI. JSON-only: the
     whole response body goes to stdout via ``print_json``, mirroring
-    the ``paper status`` output convention. No abstract — the registry
-    does not store one.
+    the ``paper status`` output convention. See also ``get abstract``.
     """
     base_url = base_url_from_args(args)
     id_or_doi = args.id_or_doi.strip().lstrip("/")
@@ -944,6 +948,8 @@ def build_get_markdown_parser() -> argparse.ArgumentParser:
     _add_id_arg(p)
     _add_output_args(p)
     add_common_http_args(p)
+    p.add_argument("--no-download", "--stored-only", dest="stored_only", action="store_true",
+                   help="Read stored Markdown only, like paper get md. Never fetch or convert a missing PDF.")
     p.set_defaults(func=cmd_get_markdown)
     return p
 
@@ -1019,7 +1025,7 @@ def build_get_metadata_parser() -> argparse.ArgumentParser:
         description=(
             "Fetch a paper's registry metadata (paper_id, arxiv/doi/openalex ids, title, "
             "authors, assets, acquisition) as JSON. Accepts a qa_ paper id, arxiv id "
-            "(versioned or bare) or DOI. No abstract — the registry does not store one."
+            "(versioned or bare) or DOI. For the abstract use 'paper get abstract'."
         ),
     )
     _add_id_arg(p)
@@ -1202,7 +1208,11 @@ def _print_top_help() -> None:
         """qatlas paper — fetch paper assets from the server
 
 Usage:
-  qatlas paper get markdown ID_OR_DOI [--output FILE] [--no-wait]
+  qatlas paper get md       ID_OR_DOI [-o FILE] [--version vN] [--legacy]
+  qatlas paper get json     ID_OR_DOI [-o FILE] [--revision ID] [--no-cache | --force-refresh]
+  qatlas paper get abstract ID_OR_DOI [-o FILE] [--json]
+  (md/json/abstract read stored data only. Short forms: paper md, paper json, paper abstract.)
+  qatlas paper get markdown ID_OR_DOI [--output FILE] [--no-wait]  (may fetch and convert)
   qatlas paper get images   ID_OR_DOI [--output FILE]
   qatlas paper get figures  ID_OR_DOI
   qatlas paper get image    ID_OR_DOI NAME [-o FILE]
@@ -1257,11 +1267,17 @@ def main(argv: list[str] | None = None) -> int:
         _print_top_help()
         return 0
     subcommand = argv.pop(0)
+    if subcommand in {"md", "abstract", "json"}:
+        from qatlas.client import stored
+        return stored.main(subcommand, argv)
     if subcommand == "get":
         if not argv or argv[0] in {"-h", "--help"}:
             _print_top_help()
             return 0
         kind = argv.pop(0)
+        if kind in {"md", "abstract", "json"}:
+            from qatlas.client import stored
+            return stored.main(kind, argv)
         if kind == "markdown":
             parser = build_get_markdown_parser()
         elif kind == "images":

@@ -50,7 +50,7 @@ uv pip install -e .
 ```
 qatlas config    # 管理用户级配置文件（~/.config/qatlas/config.yaml）
 qatlas auth      # 管理各 host 的 PAT / session token（login / status / token / logout）
-qatlas paper     # 论文工作流：get markdown/images/metadata、status、mineru-lease，
+qatlas paper     # 论文工作流：md/json/abstract、get markdown/images/metadata、status、mineru-lease，
                  #   目录检索 list / lookup，批量下载 fetch 与进度 jobs；
                  #   外部来源登记 source-register（title / authors / year 必填）；
                  #   固定来源 PDF：pdf；可定位续读的派生 JSON：read；
@@ -181,6 +181,27 @@ qatlas paper read qa_… --no-wait --json  # 返回异步状态和 operation.sta
   `retry_after`，便于外部代理自行接续；轮询 URL 必须仍在配置的服务端同源。
   进度/来源说明只走 stderr；read 的进度/默认推断可用 `--quiet-progress` /
   `--quiet-notes` 控制，PDF 的校验/缓存说明始终走 stderr。
+
+### 只取已有的 Markdown、摘要和 MinerU JSON
+
+```bash
+qatlas paper md 2311.05149 -o paper.md
+qatlas paper json 2311.05149 --version v1 -o layout.json
+qatlas paper abstract 2311.05149 --json
+qatlas paper json qa_… --cache-path
+qatlas paper json qa_… --offline -o layout.json
+```
+
+也可用 `paper get md`、`paper get json` 和 `paper get abstract`。省略 `-o` 时内容写到标准输出，缓存提示写到标准错误。只读命令不会请求 PDF、启动下载或排队转换。缺少可用内容时返回非零，服务端鉴权错误会直接返回。
+
+- `md` 输出原始 Markdown。老命令 `get markdown --no-download` 同样只读。显式使用 `md --legacy` 可在支持的新主站导出历史 Markdown。旧文件未绑定不可变的来源哈希，不作为新的解析结果或评论锚点。
+- `json` 输出未经重新序列化的解析原件。原生 MinerU 通常是带有 `pdf_info` 的 Middle JSON。它和 `get metadata` 的书目信息、`read` 的分页阅读视图不同。
+- `md` 和 `json` 支持 `--source-id`、`--version vN`、`--revision`。需要两份内容严格对应时，先用 `paper parse-list ID --json` 选定同一 revision。旧服务按当前解析指针选择，遇到有歧义的版本请显式指定。
+- `abstract` 优先使用作品级题录。题录缺失或旧服务器没有此接口时，从已有解析的 MinerU 摘要块或明确的 Markdown 摘要标题提取，可能读取并缓存解析 JSON。用 `--json` 查看 `source`、`scope` 和可用的来源、解析编号。没有可靠标记时不生成摘要。
+- 在线读取 JSON 会先确认访问权限和解析身份，按服务地址、规范论文 ID 和 SHA-256 复用 `parse-json` 缓存。用 `--no-cache` 跳过本地缓存，`--force-refresh` 重新下载并验证，`--cache-path` 只输出已验证的文件路径。
+- `--offline` 仅按规范 `qa_` 编号读取已下载的 JSON，不访问网络，也不确认是否最新。存在多份时用 `--sha256` 指定完整摘要。验证失败请联网刷新。
+
+### 按需转换
 
 现有 `paper get markdown/images/figures/image` 同样支持新服务的 202 懒解析：
 使用同源状态位置、遵守 Retry-After、有界等待后携固定 source/revision 重取原资产；

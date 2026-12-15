@@ -4,6 +4,8 @@
 
 ### Development
 
+- Read stored Markdown, abstracts with provenance and original JSON without requesting a PDF. Verify and reuse cached JSON online or offline.
+
 - Delegate search and match to the lightweight qatlas-discovery package. Resolve identifiers against the registry first. Support strict matching, streamed JSONL and input files.
 
 ## v0.39.1 (2026-12-15)

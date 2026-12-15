@@ -21,6 +21,20 @@ qatlas search "quantum phase estimation" --limit 5
 旧 `quantum-atlas` 工具用户先执行 `uv tool uninstall quantum-atlas`，再安装新包；已有配置和 PAT 保留。
 其他安装方式、命令与插件协议、兼容性、配置、开发测试和发布规则见 [完整项目概览](docs/overview.md)。
 
+## 只读论文内容
+
+开发版可以只取已有内容。缺少解析结果时会报错，不自动抓取 PDF 或启动 MinerU。
+
+```bash
+qatlas paper abstract 1706.03762 --json
+qatlas paper md 2311.05149 -o paper.md
+qatlas paper json 2311.05149 -o layout.json
+qatlas paper json 2311.05149 --cache-path
+```
+
+摘要优先读主站题录，缺失时仅使用已存解析中明确标注的摘要。旧主站只支持已有固定解析的论文。
+`paper get markdown` 保留按需获取行为，加 `--no-download` 可限定为只读。
+
 ## 文档
 
 [文档目录](docs/index.rst)使用原生 Sphinx + MyST + Furo；完整正文只维护在 `docs/`，不在 README 重复维护。
