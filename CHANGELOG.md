@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.39.1 (2026-12-15)
+
+### Fix
+
+- **search**: provide built-in server search, exact paper lookups and usable source filters
+
 ## v0.39.0 (2026-12-15)
 
 ### Feat
