@@ -60,7 +60,7 @@ def server_request(
     request timeout, and the TLS-verification override from the client
     config. On a ``(major, minor)`` version mismatch the shared policy in
     ``qatlas.client._common.check_response_version`` applies — explicit
-    ``write=True`` operations probe ``/api/server/info`` first and refuse a
+    ``write=True`` operations probe ``/api/server/info`` first and refuse an incompatible
     newer server with ``SystemExit(4)`` before sending the write. Failed
     probes raise ``requests.RequestException`` (404 permits legacy servers).
     Actual write responses only warn on version drift; writes are not retried.

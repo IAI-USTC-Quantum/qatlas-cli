@@ -151,31 +151,9 @@ def run_with_request_errors(func, *args, **kwargs) -> int:
 # Client/server version negotiation (since v0.8.0)
 # ---------------------------------------------------------------------------
 #
-# Contract (since qatlas-cli 0.22.1 / qatlasd 0.22.0): client and server are
-# compatible iff their (major, minor) versions are EQUAL. Patch-level
-# differences are always fine — compatibility fixes only ever bump the patch
-# component, so qatlasd 0.22.4 ↔ qatlas-cli 0.22.3 is a supported pairing.
-# A (major, minor) MISMATCH in either direction is suspect:
-#
-#   * server newer — the server's wire contract may have moved (new endpoints
-#     / fields this client doesn't know). Write ops hard-fail (SystemExit 4)
-#     because silent breakage is the worst failure mode; read ops get a
-#     one-shot stderr warning and keep going.
-#   * client newer — the client may call endpoints the server doesn't have
-#     yet. Always a one-shot stderr warning (never a hard fail): the operator
-#     controls the server, not us, and most old endpoints still work.
-#
-# Mechanism:
-#   1. Every request adds  `X-Qatlas-Client-Version: <version>`  (headers
-#      injected by client_version_headers()). The server logs / future
-#      rate-limit policies can use it.
-#   2. Every response (when from a v0.8.0+ server) includes
-#      `X-Qatlas-Server-Version: <version>`. The client compares major+minor
-#      against its own __version__.
-#   3. If the header is absent (older server) the client treats the
-#      server as "unknown version" and silently skips negotiation —
-#      forward-compatible with pre-v0.8.0 deployments.
-
+# An explicit minimum lets a server add endpoints without forcing every
+# client to upgrade. No advertised minimum means the original policy.
+_MIN_LINE_RE = re.compile(r"(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.0")
 _VERSION_TUPLE_RE = re.compile(r"^(\d+)\.(\d+)(?:\.(\d+))?(?:[.+-].*)?$")
 
 
@@ -237,34 +215,23 @@ def check_server_before_write(
 def check_response_version(
     response: requests.Response, *, write: bool, request_sent: bool = True
 ) -> None:
-    """Compare X-Qatlas-Server-Version against this client's version.
+    """Only an incompatible preflight can refuse a write before transmission.
 
-    Compatibility contract: equal (major, minor) ⇒ compatible; patch drift
-    is ignored on purpose. On a (major, minor) mismatch:
-
-    * `write=True, request_sent=False` preflight checks hard-fail
-      (SystemExit 4) only when the server is NEWER than the client. Only a
-      preflight may set `request_sent=False`. Ordinary responses default to
-      `request_sent=True`: a deployment can change after the probe, but a
-      sent write must never be reported as a version-policy refusal. Such
-      responses only warn, leaving success/error handling to the caller.
-    * Every other mismatch (reads against a newer server, or any call
-      against an older server) emits a one-shot stderr warning naming both
-      versions and the suggested action, then lets the call through.
-
-    Older servers (pre-v0.8.0) don't send the header — we treat the
-    absence as "unknown" and do nothing, preserving the new client's
-    ability to talk to legacy deployments.
+    A newer server may explicitly support older client lines within its major.
+    Legacy responses, malformed ranges and missing info endpoints do not grant
+    exceptions. Reads and already-sent writes can only generate warnings.
     """
     server_version = response.headers.get("X-Qatlas-Server-Version", "").strip()
-    if not server_version:
-        return  # pre-v0.8.0 server, skip negotiation
     server = _parse_semver(server_version)
     client = _parse_semver(_CLIENT_VERSION)
-    if server is None or client is None:
-        return  # unparseable on either side — fail open, don't block calls
-    if server == client:
-        return  # (major, minor) match — compatible, patch drift is fine
+    if server is None or client is None or server == client:
+        return
+    minimum = response.headers.get("X-Qatlas-Min-Client-Version", "").strip()
+    match = _MIN_LINE_RE.fullmatch(minimum)
+    if match and response.status_code != 404:
+        floor = (int(match[1]), int(match[2]))
+        if floor[0] == client[0] == server[0] and floor <= client <= server:
+            return
     if server > client:
         msg = (
             f"server version {server_version} is newer than client {_CLIENT_VERSION}.\n"

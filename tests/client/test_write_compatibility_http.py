@@ -32,7 +32,7 @@ FETCH_RESULT = {
 
 @contextmanager
 def compatibility_server(*, probe_version=SERVER_VERSION, write_version=SERVER_VERSION,
-                         probe_status=200, write_status=200, drop=None):
+                         probe_status=200, write_status=200, drop=None, minimum=None):
     state = SimpleNamespace(requests=[], committed=[], result=FETCH_RESULT)
 
     class Handler(BaseHTTPRequestHandler):
@@ -60,6 +60,8 @@ def compatibility_server(*, probe_version=SERVER_VERSION, write_version=SERVER_V
                 self.send_header("Location", "/atlas/api/redirected")
             if version is not None:
                 self.send_header("X-Qatlas-Server-Version", version)
+            if minimum is not None:
+                self.send_header("X-Qatlas-Min-Client-Version", minimum)
             self.end_headers()
             self.wfile.write(data)
 
@@ -358,3 +360,34 @@ def test_plugin_failed_preflight_is_unsent_not_unknown(isolated_client, capsys, 
         assert_probe_only(server)
     assert "write request was not sent" in str(exc.value)
     assert "UNKNOWN" not in capsys.readouterr().err
+
+@pytest.mark.parametrize("client,server_version,minimum,allowed", [
+    ("0.38.0rc1", "0.39.0", "0.38.0", True),
+    ("0.39.0", "0.42.0", "0.38.0", True),
+    ("0.39.0", "0.42.0", "0.40.0", False),
+    ("0.39.0", "0.42.0", "0.38.0, 0.41.0", False),
+    ("0.39.0", "0.42.0", "0.38.9", False),
+    ("0.39.0", "0.42.0", "invalid", False),
+    ("0.39.0", "1.0.0", "0.38.0", False),
+])
+def test_advertised_compatibility_window(
+    isolated_client, monkeypatch, capsys, client, server_version, minimum, allowed,
+):
+    monkeypatch.setattr(_common, "_CLIENT_VERSION", client)
+    with compatibility_server(probe_version=server_version, write_version=server_version,
+                              minimum=minimum) as server:
+        isolated_client(server.base_url)
+        if allowed:
+            assert fetch() == 0
+            assert_one_write(server)
+            assert not capsys.readouterr().err
+        else:
+            assert fetch() == 4
+            assert_probe_only(server)
+
+
+def test_missing_info_endpoint_cannot_advertise_compatibility(isolated_client):
+    with compatibility_server(probe_status=404, probe_version="0.39.0", minimum="0.37.0") as server:
+        isolated_client(server.base_url)
+        assert fetch() == 4
+        assert_probe_only(server)
