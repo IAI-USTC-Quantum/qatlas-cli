@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.39.0 (2026-12-15)
+
+### Feat
+
+- **client**: allow writes to newer servers advertising a compatible CLI range
+
+### Fix
+
+- **paper**: wait for queued PDF downloads and verify the original pins
+
 ## v0.38.0rc1 (2026-10-05)
 
 ### Feat
