@@ -164,14 +164,14 @@ def test_cli_help_renders_plugin_usage_line(monkeypatch, capsys):
 
 def test_known_plugin_hint_survives_registry_import(capsys, monkeypatch):
     """The install hint table moved to registry.py but stays wired into cli.py."""
-    assert cli._KNOWN_PLUGIN_COMMANDS["match"] == (
-        "qatlas-match",
-        "IAI-USTC-Quantum/qatlas-match",
+    assert cli._KNOWN_PLUGIN_COMMANDS["rag"] == (
+        "qatlas-rag",
+        "IAI-USTC-Quantum/qatlas-rag",
     )
     monkeypatch.setattr(registry, "top_level_commands", lambda: {})
-    result = cli.main(["match", "anything"])
+    result = cli.main(["rag", "anything"])
     assert result == 2
-    assert "qatlas-match" in capsys.readouterr().err
+    assert "qatlas-rag" in capsys.readouterr().err
 
 
 # ---------------------------------------------------------------------------

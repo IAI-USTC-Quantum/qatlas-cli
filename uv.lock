@@ -619,13 +619,14 @@ wheels = [
 
 [[package]]
 name = "qatlas-cli"
-version = "0.39.1"
+version = "0.39.2.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "platformdirs" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "pyyaml" },
+    { name = "qatlas-discovery" },
     { name = "requests" },
 ]
 
@@ -651,6 +652,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.0.0,<3" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "pyyaml", specifier = ">=6.0.1,<7" },
+    { name = "qatlas-discovery", editable = "../qatlas-discovery" },
     { name = "requests", specifier = ">=2.31.0,<3" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.15,<1" },
 ]
@@ -658,6 +660,20 @@ provides-extras = ["dev"]
 
 [package.metadata.requires-dev]
 build = [{ name = "hatchling", specifier = ">=1.24" }]
+
+[[package]]
+name = "qatlas-discovery"
+version = "0.1.0"
+source = { editable = "../qatlas-discovery" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "hatchling", specifier = ">=1.24" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.15" },
+]
 
 [[package]]
 name = "questionary"

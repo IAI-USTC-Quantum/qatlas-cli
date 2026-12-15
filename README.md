@@ -16,6 +16,8 @@ qatlas search "quantum phase estimation" --limit 5
 
 从 0.39.1 起，`qatlas search` 内置服务端检索。登录时允许读取论文（`papers:read`）。搜索结果包含论文链接与可用的 DOI、arXiv 编号。用 `--json` 获取结构化结果，用 `--ids` 逐行输出论文 ID。检索不会启动下载。
 
+本开发分支把 `search` 和 `match` 的客户端实现独立到 `qatlas-discovery`。本地开发时将两个仓库并排放置，执行 `uv sync --locked --extra dev`。两条命令复用同一份登录配置。数据库驱动和服务框架只在服务端或显式安装的本地插件中使用。
+
 旧 `quantum-atlas` 工具用户先执行 `uv tool uninstall quantum-atlas`，再安装新包；已有配置和 PAT 保留。
 其他安装方式、命令与插件协议、兼容性、配置、开发测试和发布规则见 [完整项目概览](docs/overview.md)。
 

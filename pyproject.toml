@@ -2,7 +2,7 @@
 name = "qatlas-cli"
 # Version lineage continues from the main-repo `quantum-atlas` package
 # (the CLI was split out at 0.21.0a3); do not restart from 0.x.
-version = "0.39.1"
+version = "0.39.2.dev0"
 description = "Command-line client for QuantumAtlas (qatlas CLI)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -15,9 +15,9 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Topic :: Scientific/Engineering :: Physics",
 ]
-# Deliberately thin: all server communication is plain `requests` HTTP —
-# no heavyweight SDK dependencies.
+# The discovery client has zero runtime dependencies. Only this host owns HTTP and login.
 dependencies = [
+    "qatlas-discovery>=0.1.0,<0.2",
     "requests>=2.31.0,<3",
     "pyyaml>=6.0.1,<7",
     "platformdirs>=4,<5",
@@ -75,3 +75,6 @@ markers = [
     "network: opt-in tests that call real external APIs",
     "e2e: end-to-end tests that load the repository .env and exercise real external services",
 ]
+
+[tool.uv.sources]
+qatlas-discovery = { path = "../qatlas-discovery", editable = true }

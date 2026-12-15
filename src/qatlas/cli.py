@@ -34,8 +34,12 @@ COMMANDS: Mapping[str, Command] = {
         "Manage saved PATs / session tokens per host (login, status, token, logout)",
     ),
     "search": Command(
-        "qatlas.client.search",
+        "qatlas.client.discovery",
         "Search papers by topic, DOI or arXiv ID; multi for per-source hits, survey for filters",
+    ),
+    "match": Command(
+        "qatlas.client.discovery",
+        "Check paper identities in the registry only; --file, --jsonl and --strict for batches",
     ),
     "paper": Command(
         "qatlas.client.paper",
@@ -110,6 +114,7 @@ Aliases:
 
 Examples:
   qatlas search "quantum phase estimation" --limit 5
+  qatlas match 1706.03762 --strict --json
   qatlas paper get markdown quant-ph/9508027 --output paper.md
   qatlas paper get images 10.1103/PhysRevLett.103.150502 -o images.zip
   qatlas paper pdf qa_… --version v2 -o paper.pdf
@@ -242,6 +247,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         ctx = registry.build_cli_context()
         return registry.invoke(plugin_spec, ctx, args[1:])
+
+    if command.module == "qatlas.client.discovery":
+        from qatlas.client.discovery import run
+
+        return run(command_name, args[1:])
 
     return _run_module(
         command.module,

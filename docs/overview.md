@@ -91,13 +91,16 @@ qatlas search multi "surface code" --sources arxiv,openalex
 qatlas search survey "quantum simulation" --year-from 2020 --sort citations
 ```
 
-普通检索调用 `/api/search`，完整标题优先，同名论文按发表时间从早到晚显示。较小的显示上限仍在首批 10 条结果内排序。支持 DOI、arXiv 编号及对应网页链接，`qa_…` 直接查本站题录。常见中文量子术语会映射为英文并在 stderr 提示，使用 `--literal` 保留原词。查询不会启动下载。
+普通关键词检索调用 `/api/search`，完整标题优先，同名论文按发表时间从早到晚显示。较小的显示上限仍在首批 10 条结果内排序。支持 DOI、arXiv 编号及对应网页链接，`qa_…` 直接查本站题录。常见中文量子术语会映射为英文并在 stderr 提示，使用 `--literal` 保留原词。查询不会启动下载。
 
-`--sources`（别名 `--tools`）限定融合来源，`--agent` 请求 AI 总结，两者均使用计量接口。逐来源检索和调研不默认启用 AI。部分来源失败时保留其余结果并提示；`-v` 展示详情。标题候选可能还没有本站 ID。下例中的 `match` 需额外插件。
+`--sources`（别名 `--tools`）限定融合来源，`--agent` 请求 AI 总结，两者均使用计量接口。逐来源检索和调研不默认启用 AI。部分来源失败时保留其余结果并提示；`-v` 展示详情。标题候选可能还没有本站 ID。本开发版本使用轻量依赖 `qatlas-discovery` 提供两个命令。用 DOI、arXiv、OpenAlex 编号检索时先查本站，遇到明确未命中再检索。显式指定来源、AI 总结、调研和 `--no-match` 会跳过这一步。查询 `qa_…` 直接读取本站题录。
+
+`qatlas match` 只查本站，不访问外部论文库。使用 `--file references.txt` 或 `--file -` 批处理，每行一个输入。使用 `--jsonl` 逐行输出，保留顺序和重复项。`--strict` 要求所有输入都唯一命中且未截断。条件不满足时退出 1，用法错误退出 2，服务不可用或响应损坏退出 3。
 
 ```bash
 qatlas search '"variable time amplitude amplification"' --no-agent --json
 qatlas match --arxiv 1010.4458 --json
+qatlas match --file references.txt --jsonl --strict
 qatlas paper get metadata qa_…
 qatlas paper get markdown qa_…             # 默认 stdout；缓存未命中时由服务端抓取/解析
 qatlas paper pdf qa_… --version v2 -o paper.pdf  # 直接鉴权获取固定来源 PDF，不依赖先枚举 source
@@ -290,11 +293,9 @@ qatlas comments status <discussion_id> confirmed --reason "已对照原图确认
   stderr；结构化退出码：0 成功、1 传输/5xx/坏内容、2 用法、3 未找到、
   4 未认证、5 无权限、6 冲突/CAS、7 超限、8 限流、9 服务不支持。
 
-`search` 的服务端检索已内置，`--direct` 本地直连和本地评分仍由可选插件 qatlas-search 提供。
-`rag` 命令由独立插件 qatlas-rag 提供（仓库 IAI-USTC-Quantum/qatlas-rag），
-`match` 命令由独立插件 qatlas-match 提供（仓库 IAI-USTC-Quantum/qatlas-match，
-论文身份高精度匹配：判定 DOI/arXiv/OpenAlex/URL/标题是否已入库并返回统一 qa_ id）；
-未安装时 `qatlas rag` / `qatlas match` 会给出对应的安装提示。
+`qatlas search` 和 `qatlas match` 的服务端模式由轻量依赖提供。
+`--direct` 分别委托给原有的 qatlas-search 和 qatlas-match 插件。
+`qatlas rag` 仍由独立插件 qatlas-rag 提供。
 
 ### 插件机制
 

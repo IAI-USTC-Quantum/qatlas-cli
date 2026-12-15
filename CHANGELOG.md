@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.39.2.dev0 (2026-12-15)
+
+### Development
+
+- Delegate search and match to the lightweight qatlas-discovery package. Resolve identifiers against the registry first. Support strict matching, streamed JSONL and input files.
+
 ## v0.39.1 (2026-12-15)
 
 ### Fix

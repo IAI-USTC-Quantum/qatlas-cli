@@ -112,17 +112,12 @@ def test_rag_command_without_plugin_prints_install_hint(capsys, monkeypatch):
     assert "IAI-USTC-Quantum/qatlas-rag" in captured.err
 
 
-def test_match_command_without_plugin_prints_install_hint(capsys, monkeypatch):
-    """`qatlas match` with no plugin providing it hints at qatlas-match."""
+def test_match_without_plugin_has_help(capsys, monkeypatch):
     from qatlas.client.plugins import registry
 
     monkeypatch.setattr(registry, "top_level_commands", lambda: {})
-    result = cli.main(["match", "2401.12345"])
-
-    captured = capsys.readouterr()
-    assert result == 2
-    assert "qatlas-match" in captured.err
-    assert "IAI-USTC-Quantum/qatlas-match" in captured.err
+    assert cli.main(["match", "--help"]) == 0
+    assert "--strict" in capsys.readouterr().out
 
 
 def test_dispatches_to_existing_module_cli(monkeypatch):
