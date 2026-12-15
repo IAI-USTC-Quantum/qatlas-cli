@@ -40,6 +40,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -239,10 +240,41 @@ def cmd_pdf(args: argparse.Namespace) -> int:
     if args.version is not None:
         params["version"] = args.version
     path = f"/api/papers/{blockapi.encode_path_segment(args.paper_id)}/pdf"
-    resp = blockapi._request(
-        args, "GET", path, what="pdf", params=params or None,
-        stream=True, base_url=base_url,
-    )
+    # A cache miss can start a fetch. Poll the same origin and exact pins,
+    # never trust a server-provided URL with the caller's credentials.
+    def request_pdf():
+        return blockapi._request(
+            args, "GET", path, what="pdf", params=params or None,
+            stream=True, base_url=base_url,
+        )
+
+    resp = request_pdf()
+    if resp.status_code == 202:
+        resp.close()
+        deadline = time.monotonic() + args.max_wait
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise blockapi.ApiError(
+                    "PDF acquisition is pending. Retry this command later.",
+                    kind="pending", exit_code=blockapi.EXIT_TRANSPORT,
+                )
+            time.sleep(min(2, remaining))
+            status = blockapi.get_json(
+                args, path + "/status", what="pdf status", params=params or None,
+                base_url=base_url,
+            )
+            if status.get("state") in ("failed", "cooldown", "unavailable", "none"):
+                raise blockapi.ApiError(
+                    str(status.get("detail") or "PDF acquisition failed"),
+                    kind=str(status.get("code") or "pdf_unavailable"),
+                    exit_code=blockapi.EXIT_TRANSPORT,
+                )
+            if status.get("pdf_ready") is True:
+                resp = request_pdf()
+                if resp.status_code != 202:
+                    break
+                resp.close()
     try:
         content_type = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if resp.status_code != 200 or content_type not in {"application/pdf", "application/octet-stream"}:
@@ -558,6 +590,8 @@ def build_pdf_parser() -> argparse.ArgumentParser:
         help="pin the arXiv origin version, e.g. v2 (matches origin 'arxiv:v2'); "
         "fails rather than substituting the latest version",
     )
+    p.add_argument("--max-wait", type=int, default=180, metavar="SECONDS",
+                   help="wait for a queued PDF (default 180s, 0 returns pending immediately)")
     _output_arg(p)
     _cache_args(p)
     add_common_http_args(p)

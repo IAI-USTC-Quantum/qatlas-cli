@@ -226,3 +226,35 @@ def test_interrupted_pdf_stream_preserves_output_and_cache(monkeypatch, tmp_path
     assert run(monkeypatch, transport, PAPER, "--force-refresh", "-o", str(out)) == 1
     assert out.read_bytes() == b"existing output"
     assert cache.read_bytes() == PDF
+
+
+def test_queued_pdf_polls_pinned_status_then_verifies(monkeypatch, tmp_path):
+    monkeypatch.setattr(blocks.time, "sleep", lambda _: None)
+    transport = MockTransport()
+    path = f"/api/papers/{PAPER}/pdf"
+    pending = make_response(202, json_body={"status_url": "https://wrong.invalid/status"})
+    downloads = iter([pending, pdf_response()])
+    statuses = iter([{"state": "running"}, {"state": "cached", "pdf_ready": True}])
+    transport.add("GET", path, lambda req: next(downloads))
+    transport.add("GET", path + "/status", lambda req: make_response(200, json_body=next(statuses)))
+    out = tmp_path / "pinned.pdf"
+    assert run(monkeypatch, transport, PAPER, "--version", "v2", "-o", str(out)) == 0
+    assert out.read_bytes() == PDF
+    assert len(transport.requests_seen) == 4
+    for req in transport.requests_seen:
+        assert req.url.startswith(BASE + path)
+        assert transport.query_of(req) == {"version": ["v2"]}
+
+
+@pytest.mark.parametrize("wait,kind", [("0", "pending"), ("10", "pdf_forbidden")])
+def test_pending_or_failed_pdf_never_writes(monkeypatch, tmp_path, capsys, wait, kind):
+    monkeypatch.setattr(blocks.time, "sleep", lambda _: None)
+    transport = MockTransport()
+    path = f"/api/papers/{PAPER}/pdf"
+    transport.add("GET", path, lambda req: make_response(202, json_body={"state": "queued"}))
+    transport.add("GET", path + "/status", lambda req: make_response(
+        200, json_body={"state": "failed", "code": "pdf_forbidden"}))
+    out = tmp_path / "untouched.pdf"
+    assert run(monkeypatch, transport, PAPER, "--max-wait", wait, "-o", str(out)) == 1
+    assert not out.exists()
+    assert f"error[{kind}]" in capsys.readouterr().err
