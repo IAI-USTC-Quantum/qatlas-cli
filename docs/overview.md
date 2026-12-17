@@ -73,6 +73,7 @@ qatlas parser    # 抓取并解析 arXiv 论文（本地工作区命令）
 qatlas auth login                                   # 设备码 / PAT 登录
 qatlas paper get markdown quant-ph/9508027 --output paper.md
 qatlas paper get metadata quant-ph/9508027          # 论文元数据（JSON：paper_id / ids / title / authors / assets；不含 abstract）
+qatlas paper get source 2508.15170v1 -o paper.source  # 从 arXiv 取得固定版本源码，stderr 报告 SHA-256 与大小
 qatlas contrib pdf quant-ph/9508027v1 --pdf paper.pdf
 qatlas contrib mineru 2501.00010v1
 ```
