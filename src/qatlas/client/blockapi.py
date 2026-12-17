@@ -217,6 +217,8 @@ def _error_from_response(
                 "authentication required — run `qatlas auth login` or create a "
                 "PAT at <server>/pat; cached files are NOT served on 401"
             )
+        elif status == 403 and url_path.startswith("/api/verifier/jobs"):
+            hint = "This operation requires " + ("verifier:submit" if write else "verifier:read")
         elif status == 403 and write:
             hint = (
                 "source registration requires the papers:write scope"
@@ -339,7 +341,7 @@ def _request(
             timeout=args.request_timeout,
             verify=verify,
             stream=stream,
-            allow_redirects=True,
+            allow_redirects=url_path != "/api/verifier/jobs",
         )
     except requests.RequestException as exc:
         hint = None
